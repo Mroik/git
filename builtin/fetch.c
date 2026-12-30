@@ -2560,6 +2560,12 @@ static int fetch_one(struct remote *remote, int argc, const char **argv,
 	return exit_code;
 }
 
+static int remove_skipped_from_arg(struct string_list_item *item, void *cb)
+{
+	struct string_list *skip_list = cb;
+	return !string_list_has_string(skip_list, item->string);
+}
+
 int cmd_fetch(int argc,
 	      const char **argv,
 	      const char *prefix,
@@ -2581,6 +2587,7 @@ int cmd_fetch(int argc,
 	struct string_list list = STRING_LIST_INIT_DUP;
 	struct list_objects_filter_options filter_options = LIST_OBJECTS_FILTER_INIT;
 	struct remote *remote = NULL;
+	struct string_list skip_list = STRING_LIST_INIT_NODUP;
 	int all = -1, multiple = 0;
 	int result = 0;
 	int prune_tags_ok = 1;
@@ -2646,6 +2653,7 @@ int cmd_fetch(int argc,
 			   N_("deepen history of shallow repository based on time")),
 		OPT_STRING_LIST(0, "shallow-exclude", &deepen_not, N_("ref"),
 				N_("deepen history of shallow clone, excluding ref")),
+		OPT_STRING_LIST(0, "skip", &skip_list, N_("ref"), N_("remotes to skip")),
 		OPT_INTEGER(0, "deepen", &deepen_relative,
 			    N_("deepen history of shallow clone")),
 		OPT_SET_INT_F(0, "unshallow", &unshallow,
@@ -2846,6 +2854,7 @@ int cmd_fetch(int argc,
 		}
 	}
 	string_list_remove_duplicates(&list, 0);
+	filter_string_list(&list, 0, remove_skipped_from_arg, &skip_list);
 
 	if (negotiate_only) {
 		struct oidset acked_commits = OIDSET_INIT;
@@ -3009,6 +3018,7 @@ int cmd_fetch(int argc,
  cleanup:
 	oidset_clear(&updated_tips);
 	string_list_clear(&list, 0);
+	string_list_clear(&skip_list, 0);
 	list_objects_filter_release(&filter_options);
 	free(config.follow_remote_head_raw);
 	return result;

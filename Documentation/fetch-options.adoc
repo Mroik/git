@@ -4,6 +4,11 @@
 	`remote.<name>.skipFetchAll` configuration variable set.
 	This overrides the configuration variable `fetch.all`.
 
+`--skip=<ref>`::
+	When multiple remotes are fetched, the user can specify which ones to
+	skip with this option.
+	This option can be specified multiple times.
+
 `-a`::
 `--append`::
 	Append ref names and object names of fetched refs to the

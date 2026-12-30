@@ -70,6 +70,20 @@ test_expect_success 'git fetch --all' '
 	 test_cmp expect output)
 '
 
+test_expect_success 'git fetch --all --skip origin' '
+	CURRENT=$(pwd) &&
+	test_when_finished "rm -f expect_skip" &&
+	test_when_finished "cd \"$CURRENT\"" &&
+	cd test &&
+	cat >expect_skip <<-\EOF &&
+	Fetching one
+	Fetching two
+	Fetching three
+	EOF
+	git fetch --all --skip origin >output &&
+	test_cmp expect_skip output
+'
+
 test_expect_success 'git fetch --all --no-write-fetch-head' '
 	(cd test &&
 	rm -f .git/FETCH_HEAD &&
